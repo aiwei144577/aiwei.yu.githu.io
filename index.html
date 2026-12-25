@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>祝胖墩墩圣诞快乐 🎄</title>
+  <meta property="og:title" content="祝胖墩墩圣诞快乐 🎄" />
+  <meta property="og:description" content="送给胖墩墩的专属圣诞树与冬日祝福，点开拆礼物吧 ✨" />
+  <style>
+    :root {
+      --bg-top: #0b132b;
+      --bg-bottom: #1c2541;
+      --gold: #ffd166;
+      --gold-soft: #fff3c4;
+      --red: #e63946;
+      --card-bg: rgba(15, 25, 52, 0.68);
+      --card-border: rgba(255, 226, 154, 0.24);
+      --text-main: #fffaf0;
+      --text-sub: #d7e3fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+    }
+
+    /* 背景雪花与星光画布 */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 纯 CSS 静态闪烁星空（即使 JS 未运行也能立即显示） */
+    .css-stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 15% 12%, rgba(255, 245, 200, 0.9), transparent),
+        radial-gradient(1.5px 1.5px at 32% 24%, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(2px 2px at 78% 15%, rgba(255, 232, 160, 0.9), transparent),
+        radial-gradient(1.5px 1.5px at 88% 30%, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(2px 2px at 50% 8%, rgba(255, 240, 180, 0.85), transparent),
+        radial-gradient(1.5px 1.5px at 22% 45%, rgba(255, 255, 255, 0.65), transparent),
+        radial-gradient(2px 2px at 68% 38%, rgba(255, 240, 190, 0.75), transparent);
+      animation: starsBreath 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes starsBreath {
+      0% { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    /* 主容器 */
+    .page-wrap {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 36px;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      padding: 26px 20px 24px;
+      border-radius: 26px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 243, 196, 0.2);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--gold-soft);
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.32);
+      margin-bottom: 12px;
+    }
+
+    .main-title {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: clamp(28px, 7.5vw, 38px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.3;
+      background: linear-gradient(135deg, #fff8dc 0%, #ffd166 55%, #ff9f43 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(255, 209, 102, 0.35));
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+
+    /* 圣诞树舞台 */
+    .tree-stage {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .tree-svg {
+      width: 100%;
+      height: auto;
+      max-height: 295px;
+      overflow: visible;
+      cursor: pointer;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.42));
+      transition: filter 0.3s ease;
+    }
+
+    .tree-svg.glow {
+      filter: drop-shadow(0 0 24px rgba(255, 209, 102, 0.72));
+    }
+
+    /* 整棵树跳舞动画 */
+    .tree-dance-group {
+      transform-origin: 150px 275px;
+    }
+
+    .tree-svg.dancing .tree-dance-group {
+      animation: treeDance 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes treeDance {
+      0% { transform: scale(1, 1) rotate(0deg); }
+      20% { transform: scale(1.08, 0.92) rotate(-5deg); }
+      42% { transform: scale(0.94, 1.08) rotate(6deg); }
+      64% { transform: scale(1.05, 0.96) rotate(-3.5deg); }
+      82% { transform: scale(0.98, 1.03) rotate(2deg); }
+      100% { transform: scale(1, 1) rotate(0deg); }
+    }
+
+    /* 分层微风摇曳 */
+    .tier-bottom {
+      transform-origin: 150px 255px;
+      animation: swayBottom 4.6s ease-in-out infinite;
+    }
+
+    .tier-mid {
+      transform-origin: 150px 198px;
+      animation: swayMid 4.1s ease-in-out infinite;
+    }
+
+    .tier-top {
+      transform-origin: 150px 136px;
+      animation: swayTop 3.6s ease-in-out infinite;
+    }
+
+    /* 下大雪时风力加大 */
+    .tree-svg.windy .tier-bottom { animation-duration: 1.9s; }
+    .tree-svg.windy .tier-mid { animation-duration: 1.7s; }
+    .tree-svg.windy .tier-top { animation-duration: 1.5s; }
+
+    @keyframes swayBottom {
+      0%, 100% { transform: rotate(-1.2deg); }
+      50% { transform: rotate(1.2deg); }
+    }
+
+    @keyframes swayMid {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+
+    @keyframes swayTop {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    /* 树顶发光旋转金星 */
+    .tree-star {
+      cursor: pointer;
+      transform-origin: 150px 28px;
+      animation: starSpinGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes starSpinGlow {
+      0%, 100% { transform: rotate(-8deg) scale(0.96); filter: drop-shadow(0 0 6px #ffd166); }
+      50% { transform: rotate(8deg) scale(1.1); filter: drop-shadow(0 0 16px #fff3c4); }
+    }
+
+    /* 闪烁小彩灯 */
+    .fairy-light {
+      animation: twinkle 2s ease-in-out infinite;
+    }
+    .fairy-light.d1 { animation-delay: 0s; }
+    .fairy-light.d2 { animation-delay: 0.4s; }
+    .fairy-light.d3 { animation-delay: 0.8s; }
+    .fairy-light.d4 { animation-delay: 1.2s; }
+    .fairy-light.d5 { animation-delay: 1.6s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; filter: drop-shadow(0 0 6px #ffe58f); }
+    }
+
+    /* 可点击祝福彩球 */
+    .ornament {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: filter 0.2s ease;
+    }
+
+    .ornament:hover {
+      filter: drop-shadow(0 0 10px rgba(255, 240, 180, 0.95));
+    }
+
+    .ornament.bounce {
+      animation: ballBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes ballBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.45); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    /* 树底可点击礼盒 */
+    .gift-trigger-wrap {
+      margin: 4px auto 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .gift-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 209, 102, 0.75);
+      background: linear-gradient(135deg, #e63946 0%, #b5172a 100%);
+      color: #fff9e6;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(230, 57, 70, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      animation: giftWiggle 2.4s ease-in-out infinite;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gift-btn:hover {
+      box-shadow: 0 10px 24px rgba(255, 209, 102, 0.42);
+    }
+
+    .gift-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes giftWiggle {
+      0%, 80%, 100% { transform: rotate(0deg) translateY(0); }
+      84% { transform: rotate(-4deg) translateY(-3px); }
+      89% { transform: rotate(4deg) translateY(-3px); }
+      94% { transform: rotate(-2deg) translateY(-1px); }
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: rgba(255, 236, 179, 0.8);
+      margin-bottom: 14px;
+    }
+
+    /* 底部功能按钮区 */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 226, 154, 0.32);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold-soft);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 209, 102, 0.18);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-btn.active {
+      background: rgba(255, 209, 102, 0.24);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* 彩球祝福浮动气泡 */
+    .blessing-toast {
+      position: absolute;
+      z-index: 30;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 249, 230, 0.96);
+      color: #8a1c24;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 12px rgba(255, 209, 102, 0.55);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: toastFloat 2.2s ease forwards;
+    }
+
+    @keyframes toastFloat {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.85); }
+      15% { opacity: 1; transform: translate(-50%, -55%) scale(1.03); }
+      80% { opacity: 1; transform: translate(-50%, -105%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -135%) scale(0.95); }
+    }
+
+    /* 拆礼物后的贺卡弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 12, 28, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 380px;
+      padding: 28px 24px 24px;
+      border-radius: 24px;
+      background: linear-gradient(165deg, #fffdf7 0%, #fff3da 100%);
+      color: #4a1c1f;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 209, 102, 0.65);
+      animation: cardPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardPop {
+      from { transform: scale(0.86) translateY(16px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .letter-icon {
+      font-size: 38px;
+      margin-bottom: 8px;
+    }
+
+    .letter-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #b5172a;
+      margin-bottom: 12px;
+    }
+
+    .letter-body {
+      font-size: 15px;
+      line-height: 1.85;
+      color: #5c2b2e;
+      text-align: left;
+      margin-bottom: 20px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(230, 57, 70, 0.06);
+    }
+
+    .accept-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e63946 0%, #c1121f 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(230, 57, 70, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .accept-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <!-- 静态闪烁星空 + 动态雪花星光画布 -->
+  <div class="css-stars" aria-hidden="true"></div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- 主内容区（首屏立即可见） -->
+  <main class="page-wrap">
+    <section class="card">
+      <div class="badge">✨ MERRY CHRISTMAS ✨</div>
+      <h1 class="main-title">祝胖墩墩圣诞快乐</h1>
+      <p class="subtitle">愿冬夜的雪花与星光都偏向你，岁岁常欢愉，万事皆胜意 ❄️</p>
+
+      <!-- 会动的可互动圣诞树 -->
+      <div id="treeStage" class="tree-stage">
+        <svg id="treeSvg" class="tree-svg" viewBox="0 0 300 315" xmlns="http://www.w3.org/2000/svg" aria-label="可互动圣诞树">
+          <defs>
+            <linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34b37e" />
+              <stop offset="100%" stop-color="#166044" />
+            </linearGradient>
+            <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#279668" />
+              <stop offset="100%" stop-color="#114b36" />
+            </linearGradient>
+            <linearGradient id="gBot" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e7d56" />
+              <stop offset="100%" stop-color="#0c3828" />
+            </linearGradient>
+            <radialGradient id="bRed" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#ff9aa2" />
+              <stop offset="55%" stop-color="#e63946" />
+              <stop offset="100%" stop-color="#8f1420" />
+            </radialGradient>
+            <radialGradient id="bGold" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#fff5c0" />
+              <stop offset="55%" stop-color="#ffd166" />
+              <stop offset="100%" stop-color="#c9821e" />
+            </radialGradient>
+            <radialGradient id="bBlue" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#caf0f8" />
+              <stop offset="55%" stop-color="#48cae4" />
+              <stop offset="100%" stop-color="#0077b6" />
+            </radialGradient>
+          </defs>
+
+          <!-- 雪地微光 -->
+          <ellipse cx="150" cy="296" rx="96" ry="13" fill="rgba(255, 244, 210, 0.16)" />
+
+          <g class="tree-dance-group">
+            <!-- 树干 -->
+            <rect x="133" y="252" width="34" height="42" rx="6" fill="#7a462a" />
+
+            <!-- 底层树冠 -->
+            <g class="tier-bottom">
+              <path d="M150 138 L48 258 Q150 278 252 258 Z" fill="url(#gBot)" />
+              <path d="M48 258 Q80 268 110 260 Q150 272 190 260 Q220 268 252 258 Q220 259 190 253 Q150 263 110 253 Q80 259 48 258 Z" fill="rgba(255,255,255,0.85)" />
+              <path d="M72 234 Q150 260 228 234" fill="none" stroke="rgba(255,224,130,0.7)" stroke-width="2.4" stroke-dasharray="4 6" />
+              <circle class="fairy-light d1" cx="86" cy="238" r="3.4" fill="#fff3b0" />
+              <circle class="fairy-light d3" cx="150" cy="252" r="3.4" fill="#ffd166" />
+              <circle class="fairy-light d5" cx="214" cy="238" r="3.4" fill="#ffadad" />
+              <!-- 彩球 1 & 2 -->
+              <circle class="ornament" data-msg="好运与温暖都奔你而来 🎁" cx="108" cy="234" r="10.5" fill="url(#bGold)" />
+              <circle class="ornament" data-msg="圣诞夜的星光都属于你 🎄" cx="192" cy="234" r="10.5" fill="url(#bRed)" />
+            </g>
+
+            <!-- 中层树冠 -->
+            <g class="tier-mid">
+              <path d="M150 86 L68 196 Q150 214 232 196 Z" fill="url(#gMid)" />
+              <path d="M68 196 Q98 205 124 198 Q150 208 176 198 Q202 205 232 196 Q202 196 176 191 Q150 200 124 191 Q98 196 68 196 Z" fill="rgba(255,255,255,0.88)" />
+              <path d="M90 174 Q150 198 210 174" fill="none" stroke="rgba(255,224,130,0.72)" stroke-width="2.4" stroke-dasharray="4 6" />
+              <circle class="fairy-light d2" cx="106" cy="180" r="3.2" fill="#ffd166" />
+              <circle class="fairy-light d4" cx="194" cy="180" r="3.2" fill="#fff3b0" />
+              <!-- 彩球 3 & 4 -->
+              <circle class="ornament" data-msg="岁岁常欢愉，万事皆胜意 ❄️" cx="122" cy="172" r="10" fill="url(#bBlue)" />
+              <circle class="ornament" data-msg="吃嘛嘛香，烦恼清零 🍎" cx="176" cy="176" r="10" fill="url(#bGold)" />
+            </g>
+
+            <!-- 顶层树冠 -->
+            <g class="tier-top">
+              <path d="M150 40 L92 134 Q150 148 208 134 Z" fill="url(#gTop)" />
+              <path d="M92 134 Q115 140 134 136 Q150 143 166 136 Q185 140 208 134 Q185 133 166 129 Q150 135 134 129 Q115 133 92 134 Z" fill="rgba(255,255,255,0.9)" />
+              <circle class="fairy-light d1" cx="128" cy="96" r="3" fill="#fff3b0" />
+              <circle class="fairy-light d3" cx="172" cy="100" r="3" fill="#ffadad" />
+              <!-- 彩球 5 -->
+              <circle class="ornament" data-msg="愿胖墩墩平安喜乐 ✨" cx="150" cy="116" r="9.5" fill="url(#bRed)" />
+              <!-- 树顶大金星 -->
+              <polygon
+                class="tree-star ornament"
+                data-msg="永远做快乐的小孩 🌟"
+                points="150,8 156,22 172,22 159,31 164,46 150,37 136,46 141,31 128,22 144,22"
+                fill="#ffd166"
+              />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 树下礼盒按钮 -->
+      <div class="gift-trigger-wrap">
+        <button id="giftBtn" class="gift-btn" type="button">🎁 点我拆礼物</button>
+      </div>
+
+      <div class="hint-text">💡 点树身逗它跳舞，点星星和彩球拆专属祝福</div>
+
+      <!-- 底部互动按钮 -->
+      <div class="controls">
+        <button id="danceBtn" class="ctrl-btn" type="button">🎄 逗圣诞树跳舞</button>
+        <button id="snowBtn" class="ctrl-btn" type="button">❄️ 召唤大雪</button>
+        <button id="musicBtn" class="ctrl-btn" type="button">🎵 圣诞八音盒</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 拆礼物专属贺卡弹窗 -->
+  <div id="letterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+    <div class="letter-card">
+      <div class="letter-icon">🎄🎁✨</div>
+      <h2 id="letterTitle" class="letter-title">致 胖墩墩</h2>
+      <p class="letter-body">
+        祝胖墩墩圣诞快乐！<br />
+        愿这个冬天的每一片雪花，都带着好运落在你肩头；<br />
+        愿你每天吃嘛嘛香、睡得香甜，烦恼通通清零，被全世界的温柔与偏爱包围！
+      </p>
+      <button id="acceptBtn" class="accept-btn" type="button">收下祝福 ❤️</button>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. 纯代码 Web Audio API 圣诞八音盒（零外部音频依赖）
+       ============================================================ */
+    const MusicBox = (() => {
+      let ctx = null;
+      let playing = false;
+      let timer = null;
+      let idx = 0;
+
+      const N = {
+        G4: 392.0, A4: 440.0, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, C6: 1046.5
+      };
+
+      const notes = [
+        [N.E5, 0.28], [N.E5, 0.28], [N.E5, 0.56],
+        [N.E5, 0.28], [N.E5, 0.28], [N.E5, 0.56],
+        [N.E5, 0.28], [N.G5, 0.28], [N.C5, 0.40], [N.D5, 0.16], [N.E5, 0.80],
+        [N.F5, 0.28], [N.F5, 0.28], [N.F5, 0.40], [N.F5, 0.16],
+        [N.F5, 0.28], [N.E5, 0.28], [N.E5, 0.28], [N.E5, 0.14], [N.E5, 0.14],
+        [N.E5, 0.28], [N.D5, 0.28], [N.D5, 0.28], [N.E5, 0.28], [N.D5, 0.50], [N.G5, 0.65],
+        [N.G4, 0.34], [N.C5, 0.34], [N.C5, 0.17], [N.D5, 0.17], [N.C5, 0.17], [N.B4, 0.17],
+        [N.A4, 0.34], [N.A4, 0.34], [N.D5, 0.34], [N.B4, 0.34], [N.C5, 0.72]
+      ];
+
+      function initCtx() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function playTone(freq, dur = 0.45, vol = 0.1) {
+        try {
+          const audio = initCtx();
+          if (!audio) return;
+          const now = audio.currentTime;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(dur * 1.4, 0.4));
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + Math.max(dur * 1.5, 0.45));
+        } catch (e) {}
+      }
+
+      function chime() {
+        const list = [N.C5, N.E5, N.G5, N.C6];
+        playTone(list[Math.floor(Math.random() * list.length)], 0.35, 0.11);
+      }
+
+      function celebrate() {
+        [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.55, 0.1), i * 75);
+        });
+      }
+
+      function loop() {
+        if (!playing) return;
+        const [freq, dur] = notes[idx % notes.length];
+        playTone(freq, dur, 0.085);
+        idx++;
+        timer = setTimeout(loop, dur * 1000);
+      }
+
+      function toggle(btn) {
+        try {
+          if (playing) {
+            playing = false;
+            clearTimeout(timer);
+            if (btn) {
+              btn.classList.remove('active');
+              btn.textContent = '🎵 圣诞八音盒';
+            }
+          } else {
+            initCtx();
+            playing = true;
+            if (btn) {
+              btn.classList.add('active');
+              btn.textContent = '🎵 播放中…';
+            }
+            loop();
+          }
+        } catch (e) {}
+      }
+
+      return { toggle, chime, celebrate };
+    })();
+
+    /* ============================================================
+       2. 轻量 Canvas 雪花与金色星光粒子
+       ============================================================ */
+    let spawnSparkles = () => {};
+    let triggerSnowstorm = () => {};
+
+    try {
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      let flakes = [];
+      let sparkles = [];
+      let stormEnd = 0;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(Math.floor((w * h) / 11000), 90);
+        flakes = [];
+        for (let i = 0; i < count; i++) {
+          flakes.push(makeFlake(Math.random() * h));
+        }
+      }
+
+      function makeFlake(y = -10) {
+        const depth = Math.random();
+        return {
+          x: Math.random() * w,
+          y,
+          r: depth * 2.5 + 1,
+          vy: depth * 1.1 + 0.45,
+          vx: (Math.random() - 0.5) * 0.5,
+          phase: Math.random() * Math.PI * 2,
+          alpha: depth * 0.5 + 0.3
+        };
+      }
+
+      spawnSparkles = function (x, y, count = 24) {
+        const colors = ['#fff5c0', '#ffd166', '#ff9f43', '#ff6b6b', '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = Math.random() * 3.6 + 1.2;
+          sparkles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            r: Math.random() * 2.6 + 1.2,
+            alpha: 1,
+            decay: Math.random() * 0.022 + 0.015,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      };
+
+      triggerSnowstorm = function () {
+        stormEnd = Date.now() + 5000;
+      };
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        const storm = Date.now() < stormEnd;
+        const mult = storm ? 2.6 : 1;
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += 0.015;
+          f.y += f.vy * mult;
+          f.x += (f.vx + Math.sin(f.phase) * 0.4) * (storm ? 1.8 : 1);
+          if (f.y > h + 8) flakes[i] = makeFlake(-8);
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+          ctx.fill();
+        }
+
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const p = sparkles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      tick();
+    } catch (e) {}
+
+    /* ============================================================
+       3. 互动事件绑定（全 try/catch 保护）
+       ============================================================ */
+    try {
+      const treeSvg = document.getElementById('treeSvg');
+      const treeStage = document.getElementById('treeStage');
+      const danceBtn = document.getElementById('danceBtn');
+      const snowBtn = document.getElementById('snowBtn');
+      const musicBtn = document.getElementById('musicBtn');
+      const giftBtn = document.getElementById('giftBtn');
+      const letterModal = document.getElementById('letterModal');
+      const acceptBtn = document.getElementById('acceptBtn');
+
+      function danceTree() {
+        treeSvg.classList.remove('dancing');
+        void treeSvg.offsetWidth;
+        treeSvg.classList.add('dancing', 'glow');
+        MusicBox.chime();
+
+        const rect = treeSvg.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height * 0.45, 32);
+        setTimeout(() => treeSvg.classList.remove('dancing', 'glow'), 880);
+      }
+
+      // 点树身或按钮逗圣诞树跳舞
+      treeSvg.addEventListener('click', (e) => {
+        e.stopPropagation();
+        danceTree();
+      });
+      danceBtn.addEventListener('click', danceTree);
+
+      // 点彩球与星星弹出专属祝福
+      const ornaments = treeSvg.querySelectorAll('.ornament');
+      ornaments.forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const msg = el.getAttribute('data-msg') || '祝胖墩墩圣诞快乐 🎄';
+          MusicBox.chime();
+
+          el.classList.remove('bounce');
+          void el.offsetWidth;
+          el.classList.add('bounce');
+          setTimeout(() => el.classList.remove('bounce'), 560);
+
+          const stageRect = treeStage.getBoundingClientRect();
+          const elRect = el.getBoundingClientRect();
+          const relX = elRect.left + elRect.width / 2 - stageRect.left;
+          const relY = elRect.top + elRect.height / 2 - stageRect.top;
+
+          const toast = document.createElement('div');
+          toast.className = 'blessing-toast';
+          toast.textContent = msg;
+          toast.style.left = `${Math.max(54, Math.min(stageRect.width - 54, relX))}px`;
+          toast.style.top = `${relY}px`;
+          treeStage.appendChild(toast);
+
+          spawnSparkles(elRect.left + elRect.width / 2, elRect.top + elRect.height / 2, 18);
+          setTimeout(() => toast.remove(), 2200);
+        });
+      });
+
+      // 召唤大雪（5秒加速落雪 + 树迎风加快摇摆）
+      snowBtn.addEventListener('click', () => {
+        triggerSnowstorm();
+        treeSvg.classList.add('windy');
+        MusicBox.chime();
+        setTimeout(() => treeSvg.classList.remove('windy'), 5000);
+      });
+
+      // 八音盒开关
+      musicBtn.addEventListener('click', () => MusicBox.toggle(musicBtn));
+
+      // 点礼盒拆开专属贺卡
+      giftBtn.addEventListener('click', () => {
+        const rect = giftBtn.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 36);
+        MusicBox.celebrate();
+        letterModal.classList.add('open');
+      });
+
+      // 收下祝福关闭贺卡并绽放烟花星光
+      acceptBtn.addEventListener('click', () => {
+        letterModal.classList.remove('open');
+        MusicBox.celebrate();
+        spawnSparkles(window.innerWidth / 2, window.innerHeight / 2, 46);
+      });
+
+      // 点击弹窗外部也可关闭
+      letterModal.addEventListener('click', (e) => {
+        if (e.target === letterModal) letterModal.classList.remove('open');
+      });
+    } catch (e) {}
+  </script>
+</body>
+</html>
